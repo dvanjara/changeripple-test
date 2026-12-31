@@ -37,7 +37,7 @@ jobs:
       ai: ${{ steps.analyse.outputs.ai }}
     steps:
       - id: analyse
-        uses: dvanjara/changeripple/action/analyse@d309e56cb563af7aae57860d48d2ed1f38258870
+        uses: dvanjara/changeripple/action/analyse@92ffffb41f81ab1cd9338a16565c88ad75cfffb7
 
   # Optional. Runs only if the variable LLM_ENABLED is true, and a repository admin is named as
   # ai_approved_by in .changeripple.yml. Has the AI key, but no rights here and no code.
@@ -50,7 +50,7 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     steps:
-      - uses: dvanjara/changeripple/action/explain@d309e56cb563af7aae57860d48d2ed1f38258870
+      - uses: dvanjara/changeripple/action/explain@92ffffb41f81ab1cd9338a16565c88ad75cfffb7
         with:
           api-key: ${{ secrets.LLM_API_KEY }}
           enabled: ${{ vars.LLM_ENABLED }}
@@ -71,6 +71,6 @@ jobs:
       pull-requests: write # the comment
       checks: write # the check
     steps:
-      - uses: dvanjara/changeripple/action/publish@d309e56cb563af7aae57860d48d2ed1f38258870
+      - uses: dvanjara/changeripple/action/publish@92ffffb41f81ab1cd9338a16565c88ad75cfffb7
         with:
           explained: ${{ needs.explain.result != 'skipped' }}
