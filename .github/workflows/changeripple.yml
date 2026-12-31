@@ -32,5 +32,23 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+    outputs:
+      mode: ${{ steps.analyse.outputs.mode }}
     steps:
-      - uses: dvanjara/changeripple/action/analyse@b83241864130d4d99c146a1b8475578b3dc7c7c6
+      - id: analyse
+        uses: dvanjara/changeripple/action/analyse@055f2b3f7ff7b214b2cf1aace3acc2ce8746579d
+
+  # May write to the pull request, but never gets its code. It also runs when the analysis
+  # failed, to say so.
+  publish:
+    needs: analyse
+    if: >-
+      !cancelled() && github.event_name != 'push' &&
+      needs.analyse.result != 'skipped' && needs.analyse.outputs.mode != 'skip'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write # the comment
+      checks: write # the check
+    steps:
+      - uses: dvanjara/changeripple/action/publish@055f2b3f7ff7b214b2cf1aace3acc2ce8746579d
