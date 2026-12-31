@@ -34,14 +34,34 @@ jobs:
       pull-requests: read
     outputs:
       mode: ${{ steps.analyse.outputs.mode }}
+      ai: ${{ steps.analyse.outputs.ai }}
     steps:
       - id: analyse
-        uses: dvanjara/changeripple/action/analyse@055f2b3f7ff7b214b2cf1aace3acc2ce8746579d
+        uses: dvanjara/changeripple/action/analyse@3e72b5b8c5d277e4fd98ab1e8f5b7ef1478e8720
+
+  # Optional. Runs only if the variable LLM_ENABLED is true, and a repository admin is named as
+  # ai_approved_by in .changeripple.yml. Has the AI key, but no rights here and no code.
+  explain:
+    needs: analyse
+    if: >-
+      needs.analyse.outputs.mode == 'analyse' && needs.analyse.outputs.ai == 'true' &&
+      vars.LLM_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: dvanjara/changeripple/action/explain@3e72b5b8c5d277e4fd98ab1e8f5b7ef1478e8720
+        with:
+          api-key: ${{ secrets.LLM_API_KEY }}
+          enabled: ${{ vars.LLM_ENABLED }}
+          model: ${{ vars.LLM_MODEL }}
+          allowed-models: ${{ vars.LLM_ALLOWED_MODELS }}
+          run-limit-usd: ${{ vars.LLM_RUN_LIMIT_USD }}
 
   # May write to the pull request, but never gets its code. It also runs when the analysis
   # failed, to say so.
   publish:
-    needs: analyse
+    needs: [analyse, explain]
     if: >-
       !cancelled() && github.event_name != 'push' &&
       needs.analyse.result != 'skipped' && needs.analyse.outputs.mode != 'skip'
@@ -51,4 +71,6 @@ jobs:
       pull-requests: write # the comment
       checks: write # the check
     steps:
-      - uses: dvanjara/changeripple/action/publish@055f2b3f7ff7b214b2cf1aace3acc2ce8746579d
+      - uses: dvanjara/changeripple/action/publish@3e72b5b8c5d277e4fd98ab1e8f5b7ef1478e8720
+        with:
+          explained: ${{ needs.explain.result != 'skipped' }}
