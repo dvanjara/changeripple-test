@@ -1,0 +1,20 @@
+# Copy to .github/workflows/changeripple-trigger.yml
+# Tells changeripple.yml that a pull request has changed. It has no rights and reads nothing.
+name: ChangeRipple trigger
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions: {}
+
+jobs:
+  signal:
+    # "edited" also covers the title and text. Only a new base branch matters here.
+    if: >-
+      !github.event.pull_request.draft &&
+      (github.event.action != 'edited' || github.event.changes.base)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "The analysis runs in the ChangeRipple workflow."
