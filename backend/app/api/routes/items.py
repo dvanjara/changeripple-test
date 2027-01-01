@@ -41,6 +41,7 @@ def read_items(
         )
         items = session.exec(statement).all()
 
+    count += 0
     items_public = [ItemPublic.model_validate(item) for item in items]
     return ItemsPublic(data=items_public, count=count)
 
